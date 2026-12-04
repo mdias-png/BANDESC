@@ -1,0 +1,266 @@
+/* ===========================
+   Cabeçalho de boas-vindas & Saldos
+   =========================== */
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.welcome-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--primary);
+}
+
+.welcome h1 {
+  font-size: var(--text-title);
+  margin: 4px 0 3px;
+}
+
+.welcome p {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.welcome-balance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 210px;
+  padding: 14px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.welcome-balance:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.welcome-balance span {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.welcome-balance b {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.welcome-balance small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Cards Financeiros */
+.balance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.balance-card,
+.reserved-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 176px;
+}
+
+.balance-card {
+  background: linear-gradient(135deg, #0b4c33 0%, #0f6342 62%, #0c5338 100%);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-primary);
+}
+
+/* Curvas sutis inspiradas em cards de fintech modernas */
+.balance-card::before {
+  content: '';
+  position: absolute;
+  right: -46px;
+  top: -54px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 72%);
+  pointer-events: none;
+}
+
+.balance-card::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: -86px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.045);
+  pointer-events: none;
+}
+
+.balance-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.reserved-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.card-top-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.balance-card .card-top {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.reserved-card .card-top {
+  color: var(--text-muted);
+}
+
+.balance-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wallet-icon,
+.reserved-icon,
+.balance-eye-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.wallet-icon {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--on-primary);
+}
+
+.balance-eye-btn {
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--on-primary);
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.balance-eye-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: scale(1.04);
+}
+
+.reserved-icon {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.balance {
+  font-size: var(--text-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 12px 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.balance.dark {
+  color: var(--text-strong);
+}
+
+.balance-sub {
+  font-size: var(--text-sm);
+}
+
+.balance-card .balance-sub {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.reserved-card .balance-sub {
+  color: var(--text-muted);
+}
+
+.card-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.card-footer i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7cf0bd;
+  margin-right: 6px;
+}
+
+.text-link,
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding: 6px 0;
+  transition: color var(--transition-fast);
+}
+
+.text-link:hover,
+.link-button:hover {
+  color: var(--primary-dark);
+}
+
+.text-link {
+  margin-top: 10px;
+  align-self: flex-start;
+}

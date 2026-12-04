@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light;
+
+  /* Paleta Fintech BANESC — Verde escuro, menta suave e superfícies brancas */
+  --bg: #eef4f0;
+  --bg-subtle: #f5f9f6;
+  --surface: #ffffff;
+  --surface-2: #f2f7f4;
+  --surface-tint: #e6f4ec;
+  --surface-hover: #f0f6f2;
+  --border: rgba(16, 61, 44, 0.08);
+  --border-strong: #c8dcd1;
+
+  --text-strong: #102a20;
+  --text: #274337;
+  --text-muted: #587266;
+
+  --primary: #0f6443;
+  --primary-dark: #0a4b31;
+  --primary-deeper: #083c27;
+  --primary-hover: #0b5136;
+  --primary-soft: #e6f5ec;
+  --primary-soft-hover: #d8efe2;
+  --on-primary: #ffffff;
+
+  --mint-avatar-bg: #c9eed9;
+  --mint-avatar-fg: #0b4c32;
+
+  --success: #117a43;
+  --success-soft: #e6f7ed;
+  --danger: #b42318;
+  --danger-soft: #feeceb;
+  --warning: #9a5b07;
+  --warning-soft: #fef4e6;
+  --info: #1b5c8c;
+  --info-soft: #eaf3fa;
+
+  /* Tipografia */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --text-display: clamp(1.85rem, 3.2vw, 2.45rem);
+  --text-title: clamp(1.4rem, 2.6vw, 1.85rem);
+  --text-section: 1.1rem;
+  --text-body: 0.94rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.78rem;
+
+  /* Espaçamento, raios e elevação */
+  --radius-xs: 10px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 3px rgba(13, 51, 36, 0.04);
+  --shadow-sm: 0 4px 16px rgba(13, 51, 36, 0.05);
+  --shadow-md: 0 12px 32px rgba(13, 51, 36, 0.08);
+  --shadow-float: 0 10px 30px rgba(13, 51, 36, 0.07), 0 1px 2px rgba(13, 51, 36, 0.04);
+  --shadow-primary: 0 14px 32px rgba(10, 75, 49, 0.22);
+
+  /* Layout */
+  --sidebar-width: 244px;
+  --sidebar-collapsed: 82px;
+  --shell-gap: 16px;
+  --ribbon-height: 0px;
+  --transition-fast: 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}

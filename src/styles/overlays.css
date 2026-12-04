@@ -1,0 +1,113 @@
+.login-reset-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.login-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  transition: color var(--transition-fast), border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.login-reset-btn:hover {
+  color: var(--primary-dark);
+  border-color: var(--border-strong);
+  background: var(--primary-soft);
+}
+
+.mobile-more-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  background: rgba(10, 38, 27, 0.34);
+  backdrop-filter: blur(2px);
+}
+
+.mobile-more-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 74px;
+  z-index: 38;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.mobile-more-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mobile-more-head b {
+  font-size: var(--text-sm);
+  color: var(--text-strong);
+}
+
+.mobile-more-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--text-strong);
+  display: grid;
+  place-items: center;
+}
+
+.mobile-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.mobile-more-list button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.mobile-more-list button span {
+  flex: 1;
+}
+
+.mobile-more-list button.active,
+.mobile-more-list button:hover {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+@media (min-width: 769px) {
+  .mobile-more-backdrop,
+  .mobile-more-sheet {
+    display: none;
+  }
+}

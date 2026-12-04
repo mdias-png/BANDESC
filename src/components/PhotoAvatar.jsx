@@ -1,26 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { getInitials } from '../utils/format.js';
+import { isSafePhotoUrl } from '../utils/validation.js';
 
-export default function PhotoAvatar({ student, size = '' }) {
-  const [imageFailed, setImageFailed] = useState(false);
+export default function PhotoAvatar({ student, size = '', publicMode = false }) {
+  const [failedUrl, setFailedUrl] = useState(null);
 
-  useEffect(() => {
-    setImageFailed(false);
-  }, [student?.fotoUrl]);
-
-  const showImage = Boolean(student?.autorizouFoto && student?.fotoUrl && !imageFailed);
+  const safeUrl = isSafePhotoUrl(student?.fotoUrl) ? student.fotoUrl : null;
+  const imageFailed = Boolean(safeUrl && failedUrl === safeUrl);
+  const showImage = Boolean(student?.autorizouFoto && safeUrl && !imageFailed);
+  const labelSource =
+    publicMode && student?.usarApelidoNoRanking
+      ? student?.nickname || student?.name
+      : student?.name;
 
   return (
     <span className={`person-avatar ${size}`.trim()} aria-hidden="true">
       {showImage ? (
         <img
-          src={student.fotoUrl}
-          alt={`Foto de ${student.name}`}
+          src={safeUrl}
+          alt={`Avatar de ${labelSource || 'Estudante'}`}
           loading="lazy"
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedUrl(safeUrl)}
         />
       ) : (
-        <span>{getInitials(student?.name)}</span>
+        <span>{getInitials(labelSource)}</span>
       )}
     </span>
   );

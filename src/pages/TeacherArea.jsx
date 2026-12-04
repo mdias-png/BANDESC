@@ -1,188 +1,138 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Eye } from 'lucide-react';
+import FloatingSidebar from '../components/FloatingSidebar.jsx';
+import TeacherAuditTab from '../features/audit/TeacherAuditTab.jsx';
+import TeacherClassesTab from '../features/class-challenges/TeacherClassesTab.jsx';
+import CounselingAlertsTab from '../features/counseling/CounselingAlertsTab.jsx';
+import TeacherInitiativesTab from '../features/initiatives/TeacherInitiativesTab.jsx';
+import TeacherIssuancesTab from '../features/issuances/TeacherIssuancesTab.jsx';
+import TeacherTopbar from '../features/layout/TeacherTopbar.jsx';
+import TeacherMissionsTab from '../features/missions/TeacherMissionsTab.jsx';
+import TeacherOrdersTab from '../features/orders/TeacherOrdersTab.jsx';
+import TeacherStudentsTab from '../features/students/TeacherStudentsTab.jsx';
+import TeacherPanelTab from '../features/teacher-panel/TeacherPanelTab.jsx';
+import { usePersistentState } from '../hooks/usePersistentState.js';
+import { useTeacherHandlers } from '../hooks/useTeacherHandlers.js';
 import {
-  BadgeCheck,
-  Briefcase,
-  Check,
-  ChevronRight,
-  ClipboardList,
-  Home,
-  LogOut,
-  Search,
-  ShieldCheck,
-  Users,
-  Wallet,
-  X,
-} from 'lucide-react';
-import PhotoAvatar from '../components/PhotoAvatar.jsx';
+  TEACHER_SLUG_TO_TAB,
+  TEACHER_TAB_TO_SLUG,
+  useTeacherSelectors,
+} from '../hooks/useTeacherSelectors.js';
 import { useDemoStore } from '../store/useDemoStore.js';
-import { formatCDU, formatDateTime } from '../utils/format.js';
+import { getInitials } from '../utils/format.js';
 
-const TEACHER_PAGES = [
-  { name: 'Painel', icon: Home },
-  { name: 'Estudantes', icon: Users },
-  { name: 'Emissões', icon: Wallet },
-  { name: 'Missões', icon: BadgeCheck },
-  { name: 'Pedidos', icon: ClipboardList },
-  { name: 'Auditoria', icon: ShieldCheck },
-];
+const GovernanceDashboard = lazy(() => import('../components/GovernanceDashboard.jsx'));
 
-const ORDER_STATUS_LABELS = {
-  pending: 'Pendente',
-  approved: 'Aprovado',
-  rejected: 'Recusado',
-};
+export default function TeacherArea({ onLogout, onNotify, onResetDemo }) {
+  const { section } = useParams();
+  const navigate = useNavigate();
+  const resolvedTab = TEACHER_SLUG_TO_TAB[section] || null;
+  const tab = resolvedTab || 'Painel';
 
-export default function TeacherArea({ onLogout, onNotify }) {
-  const [tab, setTab] = useState('Painel');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [notice, setNotice] = useState('');
-
-  const students = useDemoStore((state) => state.students);
-  const staff = useDemoStore((state) => state.staff);
-  const activeStaffId = useDemoStore((state) => state.activeStaffId);
-  const orders = useDemoStore((state) => state.orders);
-  const missions = useDemoStore((state) => state.missions);
-  const missionCompletions = useDemoStore((state) => state.missionCompletions);
-  const issuances = useDemoStore((state) => state.issuances);
-  const audit = useDemoStore((state) => state.audit);
-
-  const issueCredit = useDemoStore((state) => state.issueCredit);
-  const approveOrder = useDemoStore((state) => state.approveOrder);
-  const rejectOrder = useDemoStore((state) => state.rejectOrder);
-
-  const [targetStudentId, setTargetStudentId] = useState(students[0]?.id || '');
-  const [eventId, setEventId] = useState('');
-  const [action, setAction] = useState('');
-  const [amount, setAmount] = useState('');
-
-  const activeStaff = useMemo(
-    () => staff.find((member) => member.id === activeStaffId) || staff[0],
-    [staff, activeStaffId]
+  const [sidebarCollapsed, setSidebarCollapsed] = usePersistentState(
+    'banesc-sidebar-collapsed',
+    false
   );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const filteredStudents = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    if (!query) return students;
-    return students.filter((student) =>
-      `${student.name} ${student.enrollment} ${student.course} ${student.classroom}`
-        .toLowerCase()
-        .includes(query)
-    );
-  }, [students, searchTerm]);
+  const data = useTeacherSelectors();
+  const handlers = useTeacherHandlers(onNotify);
+  const logSensitiveAccess = useDemoStore((state) => state.logSensitiveAccess);
 
-  const pendingOrdersCount = useMemo(
-    () => orders.filter((order) => order.status === 'pending').length,
-    [orders]
-  );
+  const { activeStaff, isDirector, isCounselor, isRector, canAccessGovernance, canIssueImpact } =
+    data;
 
-  const totalIssued = useMemo(
-    () => issuances.reduce((sum, entry) => sum + entry.amount, 0),
-    [issuances]
-  );
+  const isTabAllowed =
+    Boolean(resolvedTab) && data.visiblePages.some((page) => page.name === resolvedTab);
+  const lastLoggedTabRef = useRef(null);
 
-  const handleIssueSubmit = (event) => {
-    event.preventDefault();
-    const result = issueCredit({
-      studentId: targetStudentId || students[0]?.id,
-      eventId,
-      action,
-      amount,
-    });
+  useEffect(() => {
+    if (isCounselor && resolvedTab === 'Acolhimento' && lastLoggedTabRef.current !== 'Acolhimento') {
+      logSensitiveAccess(
+        'Acolhimento / Alertas',
+        'Abertura do painel sigiloso de diagnóstico precoce pela equipe de Orientação/Psicologia'
+      );
+    }
+    lastLoggedTabRef.current = resolvedTab;
+  }, [isCounselor, resolvedTab, logSensitiveAccess]);
 
-    if (result.error) {
-      setNotice(result.error);
-      onNotify?.(result.error, 'error');
+  const navigateTab = (nextTab) => {
+    if (!data.visiblePages.some((page) => page.name === nextTab)) {
+      onNotify?.('Seu perfil não possui permissão para acessar esta seção.', 'error');
       return;
     }
-
-    const message = `Emissão de ${formatCDU(result.entry.amount)} registrada para ${result.entry.studentName} e auditada.`;
-    setNotice(message);
-    onNotify?.(message, 'success');
-    setEventId('');
-    setAction('');
-    setAmount('');
+    setMobileMenuOpen(false);
+    navigate(`/servidor/${TEACHER_TAB_TO_SLUG[nextTab] || 'painel'}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleApproveOrder = (orderId) => {
-    const result = approveOrder(orderId);
-    if (result.error) {
-      onNotify?.(result.error, 'error');
-      return;
-    }
-    onNotify?.('Pedido aprovado! Reserva convertida em débito auditado.', 'success');
-  };
+  if (!isTabAllowed) {
+    return <Navigate to="/servidor/painel" replace />;
+  }
 
-  const handleRejectOrder = (orderId) => {
-    const result = rejectOrder(orderId);
-    if (result.error) {
-      onNotify?.(result.error, 'error');
-      return;
-    }
-    onNotify?.('Pedido recusado! Valor devolvido ao saldo disponível do estudante.', 'info');
-  };
+  const staffInitials = getInitials(activeStaff.name);
 
   return (
-    <div className="teacher-shell">
-      <header className="teacher-top">
-        <div className="teacher-brand">
-          <span className="brand-mark" aria-hidden="true">
-            B
-          </span>
-          <b>
-            BANESC <small>Área do professor / servidor</small>
-          </b>
-        </div>
-
-        <span className="teacher-mode">
-          <Briefcase size={15} aria-hidden="true" />
-          <span>
-            {activeStaff.name} · {activeStaff.role}
-          </span>
-        </span>
-
-        <button type="button" onClick={onLogout}>
-          <LogOut size={14} aria-hidden="true" /> Sair da área
-        </button>
-      </header>
-
-      <div className="teacher-layout">
-        <aside className="teacher-nav" aria-label="Menu administrativo">
-          {TEACHER_PAGES.map(({ name, icon: Icon }) => (
-            <button
-              type="button"
-              key={name}
-              className={tab === name ? 'active' : ''}
-              aria-current={tab === name ? 'page' : undefined}
-              onClick={() => {
-                setTab(name);
-                setNotice('');
-              }}
-            >
-              <Icon size={18} aria-hidden="true" />
-              <span>{name}</span>
-              {name === 'Pedidos' && pendingOrdersCount > 0 && (
-                <span className="nav-badge">{pendingOrdersCount}</span>
-              )}
-            </button>
-          ))}
-
-          <button
-            type="button"
-            className="readonly-switch"
-            onClick={() =>
+    <div className={`teacher-shell ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''}`}>
+      <div className="shell-body">
+        <FloatingSidebar
+          className="teacher-nav-floating"
+          brandSubtitle="Área do servidor"
+          navItems={data.visiblePages.map(({ name, icon }) => ({
+            label: name,
+            icon,
+            badge:
+              name === 'Pedidos'
+                ? data.pendingOrdersCount
+                : name === 'Turmas' && canIssueImpact
+                  ? data.pendingTutoringSessions.length
+                  : name === 'Iniciativas' && isDirector
+                    ? data.pendingInitiativesCount
+                    : name === 'Emissões' && isDirector
+                      ? data.pendingImpactIssuances.length
+                      : name === 'Acolhimento' && isCounselor
+                        ? data.newAlertsCount
+                        : 0,
+          }))}
+          activeTab={tab}
+          onSelectTab={navigateTab}
+          onBrandClick={() => navigateTab('Painel')}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+          user={{ title: activeStaff.name, subtitle: activeStaff.role }}
+          userInitials={staffInitials}
+          onLogout={onLogout}
+          logoutLabel="Sair da área"
+          secondaryAction={{
+            label: 'Visão estudante',
+            tooltip: 'Visualizar como estudante',
+            icon: <Eye size={15} aria-hidden="true" />,
+            onClick: () =>
               onNotify?.(
                 'A visualização do estudante é somente leitura a partir do painel administrativo. Saia para entrar como estudante.',
                 'info'
-              )
-            }
-          >
-            Visualizar como estudante
-          </button>
-        </aside>
+              ),
+          }}
+          ariaLabel="Menu administrativo"
+        />
 
-        <main className="teacher-content">
-          <div className="teacher-title">
-            <div>
+        <main className="main-area">
+          <TeacherTopbar
+            tab={tab}
+            activeStaff={activeStaff}
+            staffInitials={staffInitials}
+            mobileMenuOpen={mobileMenuOpen}
+            onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
+            onNavigateTab={navigateTab}
+            onResetDemo={onResetDemo}
+            onLogout={onLogout}
+          />
+
+          <div className="content">
+            <div className="teacher-title">
               <span className="eyebrow">ADMINISTRAÇÃO ESCOLAR</span>
               <h1>{tab}</h1>
               <p>
@@ -190,287 +140,152 @@ export default function TeacherArea({ onLogout, onNotify }) {
                 <b>{activeStaff.name}</b>.
               </p>
             </div>
-          </div>
 
-          {tab === 'Painel' && (
-            <>
-              <div className="admin-stats">
-                <div>
-                  <small>Estudantes</small>
-                  <b>{students.length}</b>
-                </div>
-                <div>
-                  <small>Pedidos pendentes</small>
-                  <b>{pendingOrdersCount}</b>
-                </div>
-                <div>
-                  <small>Missões</small>
-                  <b>{missions.length}</b>
-                </div>
-                <div>
-                  <small>CDU emitidos</small>
-                  <b>{formatCDU(totalIssued)}</b>
-                </div>
-              </div>
-
-              <div className="admin-shortcuts">
-                {['Estudantes', 'Emissões', 'Missões', 'Pedidos'].map((sectionName) => (
-                  <button type="button" key={sectionName} onClick={() => setTab(sectionName)}>
-                    <span>{sectionName}</span>
-                    <ChevronRight size={16} aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {tab === 'Estudantes' && (
-            <section className="admin-table" aria-labelledby="students-table-heading">
-              <div className="admin-table-head">
-                <b id="students-table-heading">
-                  Estudantes fictícios ({filteredStudents.length})
-                </b>
-                <label className="search-field">
-                  <Search size={15} aria-hidden="true" />
-                  <input
-                    type="search"
-                    placeholder="Buscar por nome, matrícula ou turma"
-                    aria-label="Buscar estudante"
-                    value={searchTerm}
-                    onChange={(event) => setSearchTerm(event.target.value)}
-                  />
-                </label>
-              </div>
-
-              {filteredStudents.length > 0 ? (
-                filteredStudents.map((student) => (
-                  <div className="admin-row" key={student.id}>
-                    <PhotoAvatar student={student} size="rank-avatar" />
-                    <span>
-                      <b>{student.name}</b>
-                      <small>
-                        {student.enrollment} · {student.course} · {student.classroom}
-                      </small>
-                    </span>
-                    <strong>{student.xp} XP</strong>
-                  </div>
-                ))
-              ) : (
-                <p className="empty-state">Nenhum estudante encontrado para &ldquo;{searchTerm}&rdquo;.</p>
+            <div key={tab} className="tab-panel-enter">
+              {tab === 'Painel' && (
+                <TeacherPanelTab
+                  isCounselor={isCounselor}
+                  isRector={isRector}
+                  newAlertsCount={data.newAlertsCount}
+                  inCareAlertsCount={data.inCareAlertsCount}
+                  resolvedAlertsCount={data.resolvedAlertsCount}
+                  alertThreshold={data.diagnosticConfig?.alertThreshold ?? 55}
+                  campusesCount={(data.campuses || []).length}
+                  avgNetworkEngagement={data.avgNetworkEngagement}
+                  auditCount={data.audit.length}
+                  studentsCount={data.students.length}
+                  pendingOrdersCount={data.pendingOrdersCount}
+                  missionsCount={data.missions.length}
+                  totalIssued={data.totalIssued}
+                  visiblePages={data.visiblePages}
+                  onNavigateTab={navigateTab}
+                />
               )}
-            </section>
-          )}
 
-          {tab === 'Emissões' && (
-            <div className="teacher-stack">
-              <section className="admin-form" aria-labelledby="issue-form-heading">
-                <h2 id="issue-form-heading">Lançar emissão de CDU</h2>
-                <p>
-                  O ID do evento deve ser único para impedir duplicidade. Responsável:{' '}
-                  <b>{activeStaff.name}</b>.
-                </p>
-
-                <form onSubmit={handleIssueSubmit}>
-                  <label htmlFor="issue-student">
-                    Estudante destinatário
-                    <select
-                      id="issue-student"
-                      value={targetStudentId}
-                      onChange={(event) => setTargetStudentId(event.target.value)}
-                    >
-                      {students.map((student) => (
-                        <option key={student.id} value={student.id}>
-                          {student.name} ({student.enrollment} · {student.classroom})
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label htmlFor="issue-event-id">
-                    ID único do evento
-                    <input
-                      id="issue-event-id"
-                      required
-                      value={eventId}
-                      onChange={(event) => setEventId(event.target.value)}
-                      placeholder="Ex.: atividade-turma-001"
-                    />
-                  </label>
-
-                  <label htmlFor="issue-action">
-                    Ação / motivo
-                    <input
-                      id="issue-action"
-                      required
-                      value={action}
-                      onChange={(event) => setAction(event.target.value)}
-                      placeholder="Ex.: Participação na Feira de Ciências"
-                    />
-                  </label>
-
-                  <label htmlFor="issue-amount">
-                    Valor em CDU
-                    <input
-                      id="issue-amount"
-                      required
-                      type="number"
-                      min="1"
-                      value={amount}
-                      onChange={(event) => setAmount(event.target.value)}
-                      placeholder="Ex.: 50"
-                    />
-                  </label>
-
-                  <button type="submit" className="login-submit">
-                    Registrar emissão
-                  </button>
-                </form>
-
-                {notice && (
-                  <p className="admin-notice" role="status">
-                    {notice}
-                  </p>
-                )}
-              </section>
-
-              <section className="admin-table" aria-labelledby="issuances-history-heading">
-                <div className="admin-table-head">
-                  <b id="issuances-history-heading">Histórico de emissões ({issuances.length})</b>
-                </div>
-
-                {issuances.length > 0 ? (
-                  issuances.map((entry) => (
-                    <div className="admin-row" key={entry.id}>
-                      <Wallet size={18} aria-hidden="true" />
-                      <span>
-                        <b>
-                          {entry.action} · {entry.studentName}
-                        </b>
-                        <small>
-                          Evento: {entry.eventId} · Por {entry.responsible} ·{' '}
-                          {formatDateTime(entry.date)}
-                        </small>
-                      </span>
-                      <strong>+{formatCDU(entry.amount)}</strong>
+              {tab === 'Governança' && canAccessGovernance && (
+                <Suspense
+                  fallback={
+                    <div className="section-loading-fallback" role="status" aria-live="polite">
+                      Carregando painel de governança…
                     </div>
-                  ))
-                ) : (
-                  <p className="empty-state">Nenhuma emissão registrada nesta sessão.</p>
-                )}
-              </section>
+                  }
+                >
+                  <GovernanceDashboard
+                    campuses={data.campuses}
+                    students={data.students}
+                    missionCompletions={data.missionCompletions}
+                    tutoringSessions={data.tutoringSessions}
+                    canManageNetwork={isRector}
+                    onRegisterGrant={handlers.handleRegisterGrant}
+                    onRegisterSupportAction={handlers.handleRegisterSupportAction}
+                  />
+                </Suspense>
+              )}
+
+              {tab === 'Turmas' && canIssueImpact && (
+                <TeacherClassesTab
+                  pendingTutoringSessions={data.pendingTutoringSessions}
+                  allClassroomSummaries={data.allClassroomSummaries}
+                  onApproveTutoring={handlers.handleApproveTutoring}
+                  onRejectTutoring={handlers.handleRejectTutoring}
+                />
+              )}
+
+              {tab === 'Acolhimento' && isCounselor && (
+                <CounselingAlertsTab
+                  riskAlerts={data.riskAlerts}
+                  campusNameMap={data.campusNameMap}
+                  diagnosticConfig={data.diagnosticConfig}
+                  newAlertsCount={data.newAlertsCount}
+                  inCareAlertsCount={data.inCareAlertsCount}
+                  resolvedAlertsCount={data.resolvedAlertsCount}
+                  onSaveAlertUpdate={handlers.handleSaveAlertUpdate}
+                  onSaveDiagnosticConfig={handlers.handleSaveDiagnosticConfig}
+                />
+              )}
+
+              {tab === 'Estudantes' && !isCounselor && !isRector && (
+                <TeacherStudentsTab students={data.students} />
+              )}
+
+              {tab === 'Emissões' && (
+                <TeacherIssuancesTab
+                  activeStaff={activeStaff}
+                  isDirector={isDirector}
+                  canIssueImpact={canIssueImpact}
+                  students={data.students}
+                  activeInitiatives={data.activeInitiatives}
+                  issuances={data.issuances}
+                  impactIssuances={data.impactIssuances}
+                  impactRegulation={data.impactRegulation}
+                  competencyBadgeCatalog={data.competencyBadgeCatalog}
+                  pendingImpactIssuances={data.pendingImpactIssuances}
+                  staffMonthlyImpactUsed={data.staffMonthlyImpactUsed}
+                  onIssueCredit={handlers.handleIssueCredit}
+                  onIssueCollectiveImpact={handlers.handleIssueImpact}
+                  onApproveImpact={handlers.handleApproveImpact}
+                  onRejectImpact={handlers.handleRejectImpact}
+                />
+              )}
+
+              {tab === 'Iniciativas' && (
+                <TeacherInitiativesTab
+                  isDirector={isDirector}
+                  initiatives={data.initiatives}
+                  activeInitiativesCount={data.activeInitiatives.length}
+                  pendingInitiativesCount={data.pendingInitiativesCount}
+                  fundRemaining={data.fundRemaining}
+                  fundReleasedTotal={data.fundReleasedTotal}
+                  onApproveInitiative={handlers.handleApproveInitiative}
+                  onCompleteInitiative={handlers.handleCompleteInitiative}
+                  onReleaseMilestone={handlers.handleReleaseMilestone}
+                />
+              )}
+
+              {tab === 'Missões' && (
+                <TeacherMissionsTab
+                  missions={data.missions}
+                  missionCompletions={data.missionCompletions}
+                />
+              )}
+
+              {tab === 'Pedidos' && (
+                <TeacherOrdersTab
+                  orders={data.orders}
+                  pendingOrdersCount={data.pendingOrdersCount}
+                  onApproveOrder={handlers.handleApproveOrder}
+                  onRejectOrder={handlers.handleRejectOrder}
+                  onRedeemOrder={handlers.handleRedeemOrder}
+                />
+              )}
+
+              {tab === 'Auditoria' && activeStaff.role !== 'Cantina' && (
+                <TeacherAuditTab visibleAudit={data.visibleAudit} activeRole={activeStaff.role} />
+              )}
             </div>
-          )}
 
-          {tab === 'Missões' && (
-            <section className="admin-table" aria-labelledby="teacher-missions-heading">
-              <div className="admin-table-head">
-                <b id="teacher-missions-heading">Catálogo de missões ({missions.length})</b>
-                <span className="count">{missionCompletions.length} conclusões simuladas</span>
-              </div>
-
-              {missions.map((mission) => {
-                const count = missionCompletions.filter(
-                  (entry) => entry.missionId === mission.id
-                ).length;
-
-                return (
-                  <div className="admin-row" key={mission.id}>
-                    <BadgeCheck size={18} aria-hidden="true" />
-                    <span>
-                      <b>{mission.title}</b>
-                      <small>
-                        {mission.category} · Recompensa: {formatCDU(mission.reward)} · +
-                        {mission.xpReward || 20} XP · {count}{' '}
-                        {count === 1 ? 'conclusão' : 'conclusões'}
-                      </small>
-                    </span>
-                    <span className="status-badge status-approved">{mission.status}</span>
-                  </div>
-                );
-              })}
-            </section>
-          )}
-
-          {tab === 'Pedidos' && (
-            <section className="admin-table" aria-labelledby="teacher-orders-heading">
-              <div className="admin-table-head">
-                <b id="teacher-orders-heading">Pedidos de benefícios ({orders.length})</b>
-                <span className="count">{pendingOrdersCount} pendentes</span>
-              </div>
-
-              {orders.length > 0 ? (
-                orders.map((order) => (
-                  <div className="admin-row order-row" key={order.id}>
-                    <ClipboardList size={18} aria-hidden="true" />
-                    <span>
-                      <b>
-                        {order.itemName || order.itemId} · {order.studentName}
-                      </b>
-                      <small>
-                        Criado em {formatDateTime(order.createdAt)}
-                        {order.decidedBy ? ` · Decisão: ${order.decidedBy}` : ''}
-                      </small>
-                    </span>
-                    <span className={`status-badge status-${order.status}`}>
-                      {ORDER_STATUS_LABELS[order.status] || order.status}
-                    </span>
-                    <strong>{formatCDU(order.amount)}</strong>
-
-                    {order.status === 'pending' && (
-                      <div className="order-actions">
-                        <button
-                          type="button"
-                          className="approve-btn"
-                          onClick={() => handleApproveOrder(order.id)}
-                        >
-                          <Check size={15} aria-hidden="true" /> Aprovar
-                        </button>
-                        <button
-                          type="button"
-                          className="reject-btn"
-                          onClick={() => handleRejectOrder(order.id)}
-                        >
-                          <X size={15} aria-hidden="true" /> Recusar
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <p className="empty-state">
-                  Nenhum pedido registrado. Solicite um item de Direção de Ensino na área do
-                  estudante para testar o fluxo de aprovação.
-                </p>
-              )}
-            </section>
-          )}
-
-          {tab === 'Auditoria' && (
-            <section className="admin-table" aria-labelledby="audit-heading">
-              <div className="admin-table-head">
-                <b id="audit-heading">Registro de auditoria ({audit.length})</b>
-              </div>
-
-              {audit.length > 0 ? (
-                audit.map((entry) => (
-                  <div className="admin-row" key={entry.id}>
-                    <ShieldCheck size={18} aria-hidden="true" />
-                    <span>
-                      <b>{entry.action}</b>
-                      <small>
-                        {entry.detail} · Responsável: {entry.actorName || entry.actorId} ·{' '}
-                        {formatDateTime(entry.at)}
-                      </small>
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <p className="empty-state">Nenhuma ação registrada na auditoria ainda.</p>
-              )}
-            </section>
-          )}
+            <footer>
+              <span>Projeto educacional · IFPI Campus Piripiri</span>
+              <span>© BANESC · Ambiente fictício</span>
+            </footer>
+          </div>
         </main>
       </div>
+
+      <nav className="mobile-bottom-dock" aria-label="Navegação administrativa rápida">
+        {data.visiblePages.slice(0, 4).map(({ name, icon: Icon }) => (
+          <button
+            key={name}
+            type="button"
+            className={tab === name ? 'active' : ''}
+            aria-current={tab === name ? 'page' : undefined}
+            onClick={() => navigateTab(name)}
+          >
+            <Icon size={18} aria-hidden="true" />
+            <span>{name}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

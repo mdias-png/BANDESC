@@ -13,6 +13,7 @@ import {
   GraduationCap,
   PenTool,
   ShoppingBag,
+  ShoppingCart,
   Sparkles,
   Trophy,
   Utensils,
@@ -39,12 +40,14 @@ const ICON_MAP = {
 export default function ProductCard({ item, onBuy, availableBalance }) {
   const Icon = ICON_MAP[item.iconKey] || ShoppingBag;
   const canAfford = typeof availableBalance === 'number' ? availableBalance >= item.price : true;
+  const missingAmount =
+    typeof availableBalance === 'number' ? Math.max(0, item.price - availableBalance) : 0;
 
   return (
     <article className="product-card">
       <div className="product-art">
         <span className="product-art-icon" aria-hidden="true">
-          <Icon size={28} />
+          <Icon size={28} strokeWidth={1.8} />
         </span>
         <span className="product-category-pill">{item.category}</span>
         {item.requiresApproval && (
@@ -61,11 +64,21 @@ export default function ProductCard({ item, onBuy, availableBalance }) {
         <div className="product-bottom">
           <div>
             <b>{formatCDU(item.price)}</b>
-            {!canAfford && <small className="product-insufficient">Saldo insuficiente</small>}
+            {!canAfford && (
+              <small className="product-insufficient">
+                Faltam {formatCDU(missingAmount)}
+              </small>
+            )}
           </div>
 
-          <button type="button" onClick={() => onBuy(item)}>
-            {item.requiresApproval ? 'Solicitar' : 'Comprar'}
+          <button
+            type="button"
+            disabled={!canAfford}
+            aria-disabled={!canAfford}
+            onClick={() => canAfford && onBuy(item)}
+          >
+            <ShoppingCart size={15} aria-hidden="true" />
+            <span>{item.requiresApproval ? 'Solicitar' : 'Comprar'}</span>
             <ChevronRight size={15} aria-hidden="true" />
           </button>
         </div>

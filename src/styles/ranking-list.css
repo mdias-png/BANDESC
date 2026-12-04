@@ -1,0 +1,257 @@
+/* Lista 4º ao 10º */
+.rank-list-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 10px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.rank-list {
+  margin-top: 0;
+}
+
+.rank-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 13px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast);
+}
+
+.rank-row:last-child {
+  border-bottom: 0;
+}
+
+.rank-row:hover {
+  background: var(--surface-2);
+}
+
+.rank-row.is-self {
+  background: var(--primary-soft);
+}
+
+.rank-number {
+  width: 28px;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.rank-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.rank-name b,
+.rank-name small {
+  display: block;
+}
+
+.rank-name b {
+  font-size: var(--text-sm);
+  color: var(--text-strong);
+}
+
+.rank-name small {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.rank-bar {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.rank-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+}
+
+.rank-row strong {
+  font-size: var(--text-sm);
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Card horizontal de posição do estudante */
+.my-rank-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 18px 22px;
+  border-radius: var(--radius-lg);
+  background: #e5f5ec;
+  border: 1px solid rgba(15, 100, 67, 0.14);
+  box-shadow: var(--shadow-xs);
+}
+
+.my-rank-avatar-group {
+  position: relative;
+  flex: none;
+}
+
+.my-rank-star {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--primary-dark);
+  color: #ffffff;
+  border: 2px solid #e5f5ec;
+  display: grid;
+  place-items: center;
+}
+
+.my-rank-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.my-rank-copy b,
+.my-rank-copy small {
+  display: block;
+}
+
+.my-rank-copy b {
+  font-size: var(--text-body);
+  font-weight: 800;
+  color: var(--text-strong);
+}
+
+.my-rank-copy small {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.my-rank-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.my-rank-right strong {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-rank-settings-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: var(--text-xs);
+  border-radius: var(--radius-pill);
+}
+
+.rank-privacy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.rank-privacy svg {
+  flex: none;
+  color: var(--primary);
+}
+
+/* Modal de perfil */
+.profile-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 38, 27, 0.45);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.profile-modal {
+  position: relative;
+  width: min(370px, 100%);
+  padding: 30px 24px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.profile-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-strong);
+  display: grid;
+  place-items: center;
+  transition: background-color var(--transition-fast);
+}
+
+.profile-close:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.profile-modal h3 {
+  margin-top: 14px;
+  font-size: var(--text-section);
+}
+
+.profile-modal p {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.profile-modal > b {
+  display: block;
+  margin: 12px 0;
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+
+.achievements-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.achievement {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}

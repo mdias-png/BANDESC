@@ -1,0 +1,262 @@
+/* ===========================
+   Animações CSS leves & Fallbacks de carregamento (Etapa 2)
+   =========================== */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.fade-slide-up,
+.tab-panel-enter {
+  animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-pop-in {
+  animation: modalPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.route-loading-fallback {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.route-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 32px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.section-loading-fallback {
+  padding: 24px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+.admin-table {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.main-area,
+.content,
+.panel-card,
+.statement,
+.campus-card {
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .campus-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .diagnostic-config-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .welcome-balance {
+    min-width: 0;
+  }
+
+  .search-field {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ranking-filters-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rank-subfilter {
+    width: 100%;
+  }
+
+  .rank-subfilter select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .panel-card,
+  .statement,
+  .admin-table,
+  .admin-form,
+  .balance-card,
+  .reserved-card,
+  .admin-stats div {
+    padding: 18px 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .admin-stats,
+  .admin-shortcuts,
+  .diagnostic-config-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-row > span:not(.status-badge):not(.person-avatar) {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .order-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .order-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .list-row,
+  .transaction {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .statement-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .product-bottom {
+    flex-wrap: wrap;
+  }
+
+  .rank-row {
+    gap: 10px;
+    padding: 11px 6px;
+  }
+
+  .ladder-step {
+    grid-template-columns: 32px 1fr;
+    gap: 10px;
+  }
+
+  .ladder-node {
+    width: 32px;
+    height: 32px;
+  }
+
+  .campus-card {
+    padding: 15px 14px;
+  }
+
+  .campus-card-head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 440px) {
+  .profile-choice {
+    grid-template-columns: 1fr;
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (max-width: 360px) {
+  .main-area,
+  .app-shell.sidebar-is-collapsed .main-area,
+  .teacher-shell.sidebar-is-collapsed .main-area {
+    padding: 10px 8px 82px;
+  }
+
+  .panel-card,
+  .statement,
+  .admin-table,
+  .admin-form,
+  .balance-card,
+  .reserved-card {
+    padding: 15px 12px;
+  }
+
+  .login-card {
+    padding: 22px 16px 18px;
+  }
+
+  .mobile-bottom-dock {
+    left: 6px;
+    right: 6px;
+    bottom: 8px;
+    padding: 4px;
+  }
+
+  .mobile-bottom-dock button {
+    padding: 4px 2px;
+    font-size: 0.64rem;
+    gap: 2px;
+  }
+
+  .category-pill {
+    padding: 7px 12px;
+    font-size: var(--text-xs);
+  }
+
+  .class-progress-scale {
+    font-size: 0.65rem;
+  }
+
+  .network-trend-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-bottom-dock {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

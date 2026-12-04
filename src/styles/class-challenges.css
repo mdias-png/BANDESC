@@ -1,0 +1,383 @@
+/* ===========================
+   Desafios de Turma & Escada de Conquistas (Fase 1)
+   =========================== */
+.class-progress-summary {
+  margin-top: 18px;
+}
+
+.class-progress-headline {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.class-progress-pct-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.class-progress-pct {
+  font-size: var(--text-display);
+  font-weight: 800;
+  color: var(--primary-dark);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.class-progress-next {
+  text-align: right;
+}
+
+.class-progress-next b,
+.class-progress-next small {
+  display: block;
+}
+
+.class-progress-next b {
+  font-size: var(--text-sm);
+  color: var(--text-strong);
+}
+
+.class-progress-next small {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.class-progress-track-wrap {
+  margin-top: 20px;
+}
+
+.class-progress-track {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow: visible;
+}
+
+.class-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+  box-shadow: 0 2px 8px rgba(15, 100, 67, 0.22);
+}
+
+.class-progress-marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  transform: translate(-50%, -50%);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.class-progress-marker.reached {
+  background: var(--primary-soft);
+  border-color: var(--primary-dark);
+}
+
+.class-progress-scale {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  height: 18px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.class-scale-mark {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.class-scale-mark.reached {
+  color: var(--primary-dark);
+}
+
+.class-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.class-metric-box {
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.class-metric-box small,
+.class-metric-box b,
+.class-metric-box span {
+  display: block;
+}
+
+.class-metric-box small {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.class-metric-box b {
+  margin-top: 6px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.class-metric-box span {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ladder-track {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ladder-step {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.ladder-node-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ladder-node {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+}
+
+.ladder-step.is-unlocked .ladder-node {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: var(--on-primary);
+  box-shadow: 0 4px 12px rgba(10, 75, 49, 0.22);
+}
+
+.ladder-step.is-next .ladder-node {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.ladder-connector {
+  width: 2px;
+  flex: 1;
+  min-height: 16px;
+  margin-top: 6px;
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.ladder-step.is-unlocked .ladder-connector {
+  background: var(--primary);
+}
+
+.ladder-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.ladder-step.is-unlocked .ladder-card {
+  background: var(--surface);
+  border-color: rgba(15, 100, 67, 0.22);
+  box-shadow: var(--shadow-xs);
+}
+
+.ladder-step.is-next .ladder-card {
+  background: var(--primary-soft);
+  border-color: rgba(15, 100, 67, 0.26);
+}
+
+.ladder-step.is-annual-goal .ladder-card {
+  border-style: solid;
+  border-width: 1.5px;
+}
+
+.ladder-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ladder-card-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ladder-card-title-group h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-strong);
+}
+
+.ladder-locked-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.ladder-card-desc {
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.ladder-reward-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.tutoring-form {
+  grid-template-columns: 230px 1fr auto;
+}
+
+.tutoring-form select {
+  width: 100%;
+  margin-top: 7px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-strong);
+  font-size: var(--text-sm);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.tutoring-form select:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 100, 67, 0.12);
+}
+
+.tutoring-form select:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.tutoring-form select:focus-visible {
+  outline: 2.5px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.class-overview-list {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.class-overview-row {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.class-overview-row:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.class-overview-row.is-selected {
+  background: var(--primary-soft);
+  border-color: rgba(15, 100, 67, 0.3);
+  box-shadow: var(--shadow-xs);
+}
+
+.class-overview-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.class-overview-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.class-overview-info b {
+  font-size: var(--text-sm);
+  color: var(--text-strong);
+}
+
+.class-overview-info small {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.class-overview-row strong {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+}
