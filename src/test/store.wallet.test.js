@@ -12,20 +12,20 @@ describe('Carteira, compras e reservas (useDemoStore)', () => {
     const state = useDemoStore.getState();
     expect('account' in state).toBe(false);
     expect(state.students[0].available).toBe(250);
-    expect(STORAGE_KEY).toBe('banesc-demo-v4');
+    expect(STORAGE_KEY).toBe('banesc-laboratorio-v21');
   });
 
   it('purchase debita corretamente e nunca deixa saldo negativo', () => {
-    // aluno-001 inicia com 250 CDU; mochila custa 800 CDU
+    // aluno-001 inicia com 250 CDU; mochila está indisponível no catálogo
     const fail = useDemoStore.getState().purchase('mochila');
-    expect(fail.error).toMatch(/insuficiente/i);
+    expect(fail.error).toMatch(/estoque/i);
     expect(useDemoStore.getState().students[0].available).toBe(250);
 
-    // caneta custa 30 CDU
+    // caneta custa 20 CDU
     const ok = useDemoStore.getState().purchase('caneta');
     expect(ok.error).toBeUndefined();
     expect(ok.requiresApproval).toBe(false);
-    expect(useDemoStore.getState().students[0].available).toBe(220);
+    expect(useDemoStore.getState().students[0].available).toBe(230);
     expect(useDemoStore.getState().students[0].available).toBeGreaterThanOrEqual(0);
   });
 
@@ -42,7 +42,7 @@ describe('Carteira, compras e reservas (useDemoStore)', () => {
 
     const second = useDemoStore.getState().purchase('caneta');
     expect(second.error).toMatch(/estoque/i);
-    expect(useDemoStore.getState().students[0].available).toBe(220);
+    expect(useDemoStore.getState().students[0].available).toBe(230);
   });
 
   it('createReserve valida inteiros positivos, bloqueia saldo insuficiente e redeemReserve devolve o saldo', () => {
@@ -74,7 +74,7 @@ describe('Carteira, compras e reservas (useDemoStore)', () => {
     useDemoStore.getState().setSession('teacher', 'staff-003', 'aluno-001', true);
     const firstRedeem = useDemoStore
       .getState()
-      .redeemOrder(`BANESC:${buy.order.voucherCode}|caneta|30`);
+      .redeemOrder(`BANESC:${buy.order.voucherCode}|caneta|20`);
     expect(firstRedeem.success).toBe(true);
     expect(firstRedeem.order.status).toBe('redeemed');
     expect(firstRedeem.order.redeemedAt).toBeTruthy();

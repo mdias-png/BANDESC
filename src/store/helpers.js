@@ -17,8 +17,8 @@ import {
 import { buildInitialRiskAlerts, DEFAULT_DIAGNOSTIC_CONFIG } from '../utils/diagnostics.js';
 import { assertStaffRole } from '../utils/permissions.js';
 
-export const STORAGE_KEY = 'banesc-demo-v4';
-export const LEGACY_STORAGE_KEY = 'banesc-demo-v3';
+export const STORAGE_KEY = 'banesc-laboratorio-v21';
+export const LEGACY_STORAGE_KEY = 'banesc-laboratorio-v21-legacy';
 
 export const clone = (value) => structuredClone(value);
 

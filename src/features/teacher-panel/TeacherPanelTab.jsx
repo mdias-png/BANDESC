@@ -1,3 +1,4 @@
+import PolicyPlanningPanel from './PolicyPlanningPanel.jsx';
 import { ChevronRight } from 'lucide-react';
 import { formatCDU } from '../../utils/format.js';
 
@@ -79,6 +80,7 @@ export default function TeacherPanelTab({
         </div>
       )}
 
+      {!isCounselor && !isRector && <PolicyPlanningPanel />}
       <div className="admin-shortcuts">
         {visiblePages
           .filter((page) => page.name !== 'Painel')

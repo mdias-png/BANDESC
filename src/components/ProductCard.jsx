@@ -40,6 +40,8 @@ const ICON_MAP = {
 export default function ProductCard({ item, onBuy, availableBalance }) {
   const Icon = ICON_MAP[item.iconKey] || ShoppingBag;
   const canAfford = typeof availableBalance === 'number' ? availableBalance >= item.price : true;
+  const inStock = typeof item.stock !== 'number' || item.stock > 0;
+  const canBuy = canAfford && inStock;
   const missingAmount =
     typeof availableBalance === 'number' ? Math.max(0, item.price - availableBalance) : 0;
 
@@ -60,6 +62,7 @@ export default function ProductCard({ item, onBuy, availableBalance }) {
       <div className="product-info">
         <h3>{item.name}</h3>
         <p>{item.description}</p>
+        {typeof item.stock === 'number' && <small>{inStock ? `Estoque demonstrativo: ${item.stock}` : 'Indisponível'}</small>}
 
         <div className="product-bottom">
           <div>
@@ -73,9 +76,9 @@ export default function ProductCard({ item, onBuy, availableBalance }) {
 
           <button
             type="button"
-            disabled={!canAfford}
-            aria-disabled={!canAfford}
-            onClick={() => canAfford && onBuy(item)}
+            disabled={!canBuy}
+            aria-disabled={!canBuy}
+            onClick={() => canBuy && onBuy(item)}
           >
             <ShoppingCart size={15} aria-hidden="true" />
             <span>{item.requiresApproval ? 'Solicitar' : 'Comprar'}</span>

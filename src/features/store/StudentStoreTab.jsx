@@ -35,7 +35,7 @@ export default function StudentStoreTab({ catalog, availableBalance, onBuy }) {
           <div>
             <h1 id="store-heading">Catálogo de benefícios</h1>
             <p>
-              Itens de Direção de Ensino reservam o valor até a aprovação de um servidor.
+              Mercado material v2.1. Preços e estoques fictícios, sujeitos à validação institucional. Benefícios pedagógicos serão tratados separadamente por XP.
             </p>
           </div>
         </div>
