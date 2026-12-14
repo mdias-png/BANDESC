@@ -19,7 +19,8 @@ recognition.post('/issue',requireRole('teacher','manager'),wrap(async(req,res)=>
   const today=(await db.query("SELECT (now() AT TIME ZONE 'America/Fortaleza')::date::text AS today")).rows[0].today;
   if(date>today)reject('Não é possível validar atividade futura');
   const e=(await db.query('SELECT e.* FROM enrollments e JOIN users u ON u.id=e.student_id WHERE e.period_id=$1 AND e.student_id=$2 AND u.active',[period,student])).rows[0];if(!e)reject('Estudante não elegível');
-  const rule=(await db.query('SELECT * FROM rule_versions WHERE id=$1 AND period_id=$2 AND enabled AND owner_role=$3',[ruleId,period,req.actor.role])).rows[0];if(!rule)reject('Regra indisponível');
+  const rule=(await db.query('SELECT *, (created_at AT TIME ZONE 'America/Fortaleza')::date::text AS published_on FROM rule_versions WHERE id=$1 AND period_id=$2 AND enabled AND owner_role=$3',[ruleId,period,req.actor.role])).rows[0];if(!rule)reject('Regra indisponível');
+  if(date<rule.published_on)reject('A versão da regra ainda não estava publicada na data informada');
   const week=Math.floor(daysBetween(p.start,date)/7),block=Math.floor(week/4);
   const quota=(await db.query('SELECT * FROM quotas WHERE period_id=$1 AND user_id=$2 AND classroom_id=$3 AND block_no=$4',[period,req.actor.id,e.classroom_id,block])).rows[0];if(!quota)reject('Sem cota para essa turma e janela');
   const existing=(await db.query('SELECT *, happened_on::text AS date_text FROM ledger WHERE period_id=$1 AND student_id=$2 AND event_key=$3',[period,student,event])).rows[0];

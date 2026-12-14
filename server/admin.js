@@ -34,6 +34,7 @@ admin.post('/periods',wrap(async(req,res)=>{
  if(days!==28&&days!==56) reject('Nesta etapa, configure 4 ou 8 semanas completas',400);
  const budget=integer(b.budget_cents,0,100000000),rate=integer(b.cdu_cents,1,100000),reserve=integer(b.reserve_percent,20,99);
  const row=await transaction(async db=>{
+  await db.query('SELECT pg_advisory_xact_lock(20270123)');
   if((await db.query('SELECT 1 FROM periods')).rowCount) reject('Somente o primeiro período nesta versão; fechamento e transporte de saldos pendentes');
   const r=(await db.query("INSERT INTO periods(title,starts_on,ends_on,budget_cents,cdu_cents,reserve_percent,elo_provision_cdu) VALUES($1,$2,$3,$4,$5,$6,0) RETURNING *",[textField(b.title),start,end,budget,rate,reserve])).rows[0];
   await audit(db,req.actor.id,'create','period',{id:r.id});return r;
@@ -43,12 +44,13 @@ admin.post('/periods/:id/open',wrap(async(req,res)=>{
  const row=await transaction(async db=>{
   const p=(await db.query("SELECT *, starts_on::text AS start, ends_on::text AS finish FROM periods WHERE id=$1 FOR UPDATE",[req.params.id])).rows[0];
   if(!p||p.state!=='draft') reject('Período não está em rascunho');
-  const count=Number((await db.query("SELECT count(*) n FROM users WHERE role='student' AND active")).rows[0].n);
+  // Fixar elegibilidade antes de dimensionar a cobertura, na mesma transação.
+  await db.query("INSERT INTO enrollments(period_id,student_id,classroom_id) SELECT $1,id,classroom_id FROM users WHERE role='student' AND active",[p.id]);
+  const count=Number((await db.query('SELECT count(*) n FROM enrollments WHERE period_id=$1',[p.id])).rows[0].n);
   if(!count) reject('Cadastre estudantes antes de abrir');
   const weeks=(daysBetween(p.start,p.finish)+1)/7,provision=count*weeks*4;
   const capacity=usableCdu(p.budget_cents,p.reserve_percent,p.cdu_cents,provision);
   if(capacity<count*weeks*22) reject('Orçamento não cobre a emissão máxima da matriz e a provisão ELO');
-  await db.query("INSERT INTO enrollments(period_id,student_id,classroom_id) SELECT $1,id,classroom_id FROM users WHERE role='student' AND active",[p.id]);
   const r=(await db.query("UPDATE periods SET state='open',elo_provision_cdu=$2 WHERE id=$1 RETURNING *",[p.id,provision])).rows[0];
   await audit(db,req.actor.id,'open','period',{id:p.id,students:count,provision});return r;
  });res.json(row);
